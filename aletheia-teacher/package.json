@@ -1,0 +1,66 @@
+{
+  "name": "aletheia-teacher",
+  "productName": "AletheiaTeacher",
+  "description": "AletheiaTeacher Beta 0.1 — South African Foundation Phase CAPS Teacher Workspace",
+  "author": "Aletheia Studios",
+  "private": true,
+  "version": "0.1.0-beta.1",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:exe": "node scripts/build-exe.mjs",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "build": {
+    "appId": "za.co.aletheiastudio.teacher",
+    "productName": "AletheiaTeacher",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "AletheiaTeacher-Beta-0.1-Portable.exe"
+    },
+    "nsis": {
+      "artifactName": "AletheiaTeacher-Beta-0.1-Setup.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "dependencies": {
+    "docx": "^9.16.2",
+    "file-saver": "^2.0.5",
+    "lucide-react": "^1.91.0",
+    "mammoth": "^1.13.1",
+    "pptxgenjs": "^4.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/file-saver": "^2.0.7",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "oxlint": "^1.94.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  }
+}

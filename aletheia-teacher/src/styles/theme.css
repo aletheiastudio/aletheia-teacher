@@ -1,0 +1,227 @@
+/* ==========================================================================
+   Aletheia Teacher — Theme Design Tokens & Base Surface System
+   Default: Soft Slate Light Mode (data-theme="light")
+   Alternate: Aletheia Dark Mode (data-theme="dark")
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces (no stark #FFFFFF canvas) */
+  --bg-canvas: #E9EEF5;
+  --bg-surface: #F4F7FB;
+  --bg-secondary: #DCE4EF;
+  --bg-inset: #DCE4EF;
+  --bg-topbar: #E2E8F0;
+  --bg-hover: #E1E8F2;
+  --bg-input: #F4F7FB;
+
+  /* Typography */
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-on-accent: #F8FAFC;
+
+  /* Structural Borders */
+  --border-subtle: #CBD5E1;
+  --border-default: #CBD5E1;
+  --border-strong: #94A3B8;
+
+  /* Aletheia Accents (tuned for light-mode contrast) */
+  --accent-primary: #0284C7;
+  --accent-primary-hover: #0369A1;
+  --accent-primary-soft: rgba(2, 132, 199, 0.12);
+
+  --accent-secondary: #A21CAF;
+  --accent-secondary-hover: #86198F;
+  --accent-secondary-soft: rgba(162, 28, 175, 0.11);
+
+  --accent-warm: #EA580C;
+  --accent-warm-hover: #C2410C;
+  --accent-warm-soft: rgba(234, 88, 12, 0.12);
+
+  --accent-success: #15803D;
+  --accent-success-hover: #166534;
+  --accent-success-soft: rgba(21, 128, 61, 0.12);
+
+  /* Status aliases */
+  --status-on-track: var(--accent-success);
+  --status-on-track-bg: var(--accent-success-soft);
+  --status-attention: var(--accent-warm);
+  --status-attention-bg: var(--accent-warm-soft);
+
+  /* Elevation & Focus */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --focus-ring: 0 0 0 3px rgba(2, 132, 199, 0.28);
+
+  /* Radii & Layout */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg-canvas: #0B0E14;
+  --bg-surface: #121824;
+  --bg-secondary: #182232;
+  --bg-inset: #182232;
+  --bg-topbar: #0E1520;
+  --bg-hover: #1D293D;
+  --bg-input: #0E1520;
+
+  /* Typography */
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-on-accent: #0B0E14;
+
+  /* Structural Borders (1px crisp separation) */
+  --border-subtle: #263349;
+  --border-default: #263349;
+  --border-strong: #3B4D6B;
+
+  /* Aletheia Accents (tuned for dark-mode contrast) */
+  --accent-primary: #00E5FF;
+  --accent-primary-hover: #33ECFF;
+  --accent-primary-soft: rgba(0, 229, 255, 0.14);
+
+  --accent-secondary: #D946EF;
+  --accent-secondary-hover: #E879F9;
+  --accent-secondary-soft: rgba(217, 70, 239, 0.15);
+
+  --accent-warm: #FF6B35;
+  --accent-warm-hover: #FF8559;
+  --accent-warm-soft: rgba(255, 107, 53, 0.16);
+
+  --accent-success: #22C55E;
+  --accent-success-hover: #4ADE80;
+  --accent-success-soft: rgba(34, 197, 94, 0.15);
+
+  /* Status aliases */
+  --status-on-track: var(--accent-success);
+  --status-on-track-bg: var(--accent-success-soft);
+  --status-attention: var(--accent-warm);
+  --status-attention-bg: var(--accent-warm-soft);
+
+  /* Elevation & Focus */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --focus-ring: 0 0 0 3px rgba(0, 229, 255, 0.3);
+}
+
+/* ==========================================================================
+   Base Document Styles
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   Shared Structural Primitives
+   ========================================================================== */
+
+.topbar {
+  background-color: var(--bg-topbar);
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--text-primary);
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.inset-panel {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+.theme-input {
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.theme-input::placeholder {
+  color: var(--text-muted);
+}
+
+.theme-input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: var(--focus-ring);
+}
+
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.theme-toggle-btn:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--accent-primary);
+}
+
+.theme-toggle-btn:focus-visible {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: var(--focus-ring);
+}
+
+.theme-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-primary);
+}
