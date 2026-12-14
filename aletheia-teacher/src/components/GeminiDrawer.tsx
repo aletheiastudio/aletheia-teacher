@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { KeyRound, SendHorizontal, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { SendHorizontal, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { dataProvider } from '../services/dataProvider';
 import {
   askGeminiCoPilot,
-  getStoredGeminiApiKey,
-  setStoredGeminiApiKey,
+  getActiveProviderLabel,
+  isAiConfigured,
 } from '../services/geminiAssistant';
 import type { Learner } from '../types/teacher';
 
@@ -48,10 +48,8 @@ export function GeminiDrawer({ isOpen, onClose }: GeminiDrawerProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
   const [prompt, setPrompt] = useState('');
   const [sending, setSending] = useState(false);
-
-  const [showKeyConfig, setShowKeyConfig] = useState(false);
-  const [apiKeyDraft, setApiKeyDraft] = useState(() => getStoredGeminiApiKey());
-  const [hasLiveKey, setHasLiveKey] = useState(() => Boolean(getStoredGeminiApiKey()));
+  const hasLiveKey = isAiConfigured();
+  const providerLabel = getActiveProviderLabel();
 
   useEffect(() => {
     let active = true;
@@ -66,13 +64,6 @@ export function GeminiDrawer({ isOpen, onClose }: GeminiDrawerProps) {
   if (!isOpen) {
     return null;
   }
-
-  const handleSaveApiKey = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setStoredGeminiApiKey(apiKeyDraft);
-    setHasLiveKey(Boolean(apiKeyDraft.trim()));
-    setShowKeyConfig(false);
-  };
 
   const submitPrompt = async (rawText: string) => {
     const trimmed = rawText.trim();
@@ -104,7 +95,7 @@ export function GeminiDrawer({ isOpen, onClose }: GeminiDrawerProps) {
       role: 'assistant',
       content: result.reply,
       timestamp: getCurrentTimeLabel(),
-      badge: `${result.mode === 'live' ? 'Live Gemini' : 'Offline CAPS'} • ${shieldSummary}`,
+      badge: `${result.mode === 'live' ? `Live ${providerLabel}` : 'Offline CAPS'} • ${shieldSummary}`,
     };
 
     setMessages((prev) => [...prev, assistantReply]);
@@ -137,61 +128,26 @@ export function GeminiDrawer({ isOpen, onClose }: GeminiDrawerProps) {
           <div>
             <h2 className="gemini-drawer-title">Gemini Co-Pilot</h2>
             <p className="gemini-drawer-subtitle">
-              {hasLiveKey ? 'Live Gemini API Connected' : 'Offline CAPS Fallback Mode'}
+              {hasLiveKey ? `Live ${providerLabel} Connected` : 'Offline CAPS Fallback Mode'}
             </p>
           </div>
         </div>
 
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-          <button
-            type="button"
-            className="drawer-close-btn"
-            onClick={() => setShowKeyConfig((prev) => !prev)}
-            aria-label="Configure Gemini API key"
-            title="Configure optional Gemini API key"
-          >
-            <KeyRound size={15} />
-          </button>
-          <button
-            type="button"
-            className="drawer-close-btn"
-            onClick={onClose}
-            aria-label="Close Gemini Co-Pilot drawer"
-            title="Collapse drawer"
-          >
-            <X size={16} />
-          </button>
-        </div>
+        <button
+          type="button"
+          className="drawer-close-btn"
+          onClick={onClose}
+          aria-label="Close Gemini Co-Pilot drawer"
+          title="Collapse drawer"
+        >
+          <X size={16} />
+        </button>
       </div>
 
       <div className="popia-shield-banner" role="status">
         <ShieldCheck size={18} strokeWidth={2.2} aria-hidden="true" />
         <span>POPIA Shield: Names anonymized before AI</span>
       </div>
-
-      {showKeyConfig && (
-        <form className="gemini-settings-bar" onSubmit={handleSaveApiKey}>
-          <div className="gemini-settings-row">
-            <strong style={{ color: 'var(--text-primary)' }}>Optional Gemini API Key</strong>
-            <span style={{ color: 'var(--text-muted)' }}>
-              {hasLiveKey ? 'Live' : 'Offline fallback'}
-            </span>
-          </div>
-          <div className="gemini-settings-row">
-            <input
-              type="password"
-              className="gemini-key-input"
-              value={apiKeyDraft}
-              onChange={(e) => setApiKeyDraft(e.target.value)}
-              placeholder="Paste AIza… key (or leave blank for offline)"
-              aria-label="Gemini API key"
-            />
-            <button type="submit" className="filter-tab-btn filter-tab-btn--active">
-              Save
-            </button>
-          </div>
-        </form>
-      )}
 
       <div className="prompt-chips-section">
         <div className="prompt-chips-label">Foundation Phase Quick Prompts</div>

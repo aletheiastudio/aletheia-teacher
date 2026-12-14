@@ -320,3 +320,45 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ---------- Beta 0.2: Staffroom print controls ---------- */
+.print-toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-secondary);
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+.print-toggle-row small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+.a4-sheet--eco-ink,
+.a4-sheet--eco-ink * {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #000000 !important;
+  box-shadow: none !important;
+}
+.a4-sheet--eco-ink .word-pill,
+.a4-sheet--eco-ink .drill-item,
+.a4-sheet--eco-ink .data-table th,
+.a4-sheet--eco-ink .data-table td {
+  border: 1.5px solid #000000 !important;
+}
+.a4-sheet--two-up {
+  max-width: 480px;
+}
+.two-up-note {
+  font-size: 0.72rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}

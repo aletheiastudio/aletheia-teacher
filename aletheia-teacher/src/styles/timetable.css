@@ -1,0 +1,264 @@
+/* ==========================================================================
+   AletheiaTeacher — Customizable School Timetable Styles
+   Uses tokens from src/styles/theme.css (Soft Slate Light & Aletheia Dark)
+   ========================================================================== */
+
+.tt-page-stack {
+  max-width: 1320px;
+}
+
+.tt-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.tt-control-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.tt-day-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.tt-copy-day-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.tt-slot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tt-slot-row {
+  display: grid;
+  grid-template-columns: 205px 175px 1.15fr 1.35fr auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-left: 4px solid var(--accent-primary);
+}
+
+.tt-slot-row--arrival {
+  border-left-color: var(--accent-primary);
+}
+
+.tt-slot-row--lesson {
+  border-left-color: var(--accent-primary);
+}
+
+.tt-slot-row--break {
+  border-left-color: var(--accent-warm);
+}
+
+.tt-slot-row--dismissal {
+  border-left-color: var(--accent-secondary);
+}
+
+.tt-slot-row--extracurricular {
+  border-left-color: var(--accent-success);
+}
+
+.tt-time-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.tt-time-input {
+  width: 92px;
+  padding: 0.35rem 0.4rem;
+  font-size: 0.8rem;
+}
+
+/* Printable Classroom Display Sheet */
+
+.tt-print-sheet {
+  padding: 1.25rem 1.35rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.tt-print-sheet--portrait {
+  max-width: 860px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.tt-print-sheet--landscape {
+  width: 100%;
+}
+
+.tt-print-sheet--eco,
+.tt-print-sheet--eco * {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+.tt-print-sheet--eco .tt-week-table th,
+.tt-print-sheet--eco .tt-week-table td {
+  border: 1.5px solid #000000 !important;
+}
+
+.tt-sheet-header {
+  text-align: center;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.tt-sheet-school {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.tt-sheet-meta {
+  margin: 0.2rem 0 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.tt-table-scroll {
+  overflow-x: auto;
+}
+
+.tt-week-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  min-width: 760px;
+}
+
+.tt-week-table th,
+.tt-week-table td {
+  border: 1px solid var(--border-strong);
+  padding: 0.48rem 0.55rem;
+  vertical-align: top;
+  text-align: left;
+}
+
+.tt-week-table thead th {
+  background-color: var(--bg-secondary);
+  color: var(--accent-primary);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.tt-cell--break {
+  background-color: var(--accent-warm-soft);
+}
+
+.tt-cell--dismissal {
+  background-color: var(--accent-secondary-soft);
+}
+
+.tt-cell--extracurricular {
+  background-color: var(--accent-success-soft);
+}
+
+.tt-cell-time {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.tt-cell-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.28;
+}
+
+.tt-cell-notes {
+  font-size: 0.71rem;
+  color: var(--text-secondary);
+  margin-top: 0.15rem;
+  line-height: 1.3;
+}
+
+@media (max-width: 1080px) {
+  .tt-slot-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .tt-no-print,
+  .print-hint-banner,
+  .shell-topbar,
+  .shell-sidebar,
+  .gemini-drawer {
+    display: none !important;
+  }
+
+  .shell-root,
+  .shell-body,
+  .shell-main,
+  .tt-page-stack,
+  .tt-grid-wrap {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  .tt-print-sheet {
+    width: 100% !important;
+    max-width: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 4mm !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    overflow: visible !important;
+  }
+
+  .tt-print-sheet--eco-ink,
+  .tt-print-sheet--eco-ink * {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-color: #000000 !important;
+    box-shadow: none !important;
+  }
+
+  .tt-grid-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}

@@ -697,13 +697,245 @@
   gap: 0.6rem;
 }
 
+/* ---------- Beta 0.2: Quick-Tap 1-7 Clipboard Assessment & Support Flags ---------- */
+
+.clipboard-card {
+  padding: 1.15rem 1.25rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.clipboard-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.clipboard-subject-group,
+.clipboard-bulk-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.clipboard-toast {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-md);
+  background-color: var(--accent-success-soft);
+  border: 1px solid var(--accent-success);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.clipboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.clipboard-row {
+  padding: 0.72rem 0.9rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.clipboard-row:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-hover);
+}
+
+.clipboard-row--selected {
+  border-color: var(--accent-primary);
+  box-shadow: inset 3px 0 0 0 var(--accent-primary);
+}
+
+.clipboard-row--support {
+  border-color: var(--accent-warm);
+  box-shadow: inset 3px 0 0 0 var(--accent-warm);
+}
+
+.clipboard-row-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.clipboard-learner-info {
+  min-width: 205px;
+  flex: 1 1 215px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.clipboard-learner-name {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.quick-tap-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.quick-tap-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 90ms ease;
+}
+
+.quick-tap-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.quick-tap-btn--active.quick-tap-btn--high {
+  background-color: var(--accent-success);
+  border-color: var(--accent-success);
+  color: var(--text-on-accent);
+}
+
+.quick-tap-btn--active.quick-tap-btn--mid {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--text-on-accent);
+}
+
+.quick-tap-btn--active.quick-tap-btn--moderate {
+  background-color: var(--accent-warm-soft);
+  border-color: var(--accent-warm);
+  color: var(--accent-warm);
+}
+
+.quick-tap-btn--active.quick-tap-btn--support {
+  background-color: var(--accent-warm);
+  border-color: var(--accent-warm);
+  color: var(--text-on-accent);
+}
+
+.clipboard-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.reader-level-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+}
+
+.reader-level-select {
+  border: none !important;
+  background: transparent !important;
+  padding: 0.25rem 0.2rem !important;
+  min-width: 132px;
+}
+
+.clipboard-compact-btn {
+  padding: 0.34rem 0.65rem;
+  font-size: 0.77rem;
+}
+
+.support-flag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-warm-soft);
+  border: 1px solid var(--accent-warm);
+  color: var(--accent-warm);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.sna-trigger-btn {
+  padding: 0.32rem 0.65rem;
+  font-size: 0.76rem;
+  border-color: var(--accent-warm);
+  background-color: var(--accent-warm-soft);
+  color: var(--accent-warm);
+}
+
+.sna-trigger-btn:hover {
+  background-color: var(--accent-warm);
+  border-color: var(--accent-warm);
+  color: var(--text-on-accent);
+}
+
+.clipboard-tag-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  padding-top: 0.15rem;
+}
+
+.obs-tag-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.12rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
+}
+
+.clipboard-tag-drawer {
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
 @media (max-width: 1080px) {
   .print-studio-grid {
     grid-template-columns: 1fr;
   }
 }
 
-/* Clean Print Media Rule for PrintStudio A4 Preview */
+/* Clean Print Media Rule for PrintStudio A4 & Wall Kit Preview */
 @media print {
   .shell-topbar,
   .shell-sidebar,
@@ -712,10 +944,12 @@
   .a4-stage-bar,
   .canva-job-banner,
   .studio-mode-tabs,
-  .page-header-row {
+  .page-header-row,
+  .print-hint-banner {
     display: none !important;
   }
 
+  .print-studio-grid,
   .shell-root,
   .shell-body,
   .shell-main,
@@ -730,12 +964,29 @@
   }
 
   .a4-sheet {
+    width: 100% !important;
     max-width: none !important;
     min-height: auto !important;
     border: none !important;
     box-shadow: none !important;
-    padding: 12mm !important;
+    padding: 6mm !important;
+    margin: 0 !important;
     background: #ffffff !important;
     color: #0f172a !important;
+    overflow: visible !important;
+  }
+
+  .a4-sheet--eco-ink,
+  .a4-sheet--eco-ink * {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-color: #000000 !important;
+    box-shadow: none !important;
+  }
+
+  .flashcard-tile,
+  .a4-section {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 }

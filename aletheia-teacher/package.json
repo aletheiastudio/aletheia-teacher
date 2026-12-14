@@ -1,16 +1,19 @@
 {
   "name": "aletheia-teacher",
   "productName": "AletheiaTeacher",
-  "description": "AletheiaTeacher Beta 0.1 — South African Foundation Phase CAPS Teacher Workspace",
+  "description": "AletheiaTeacher Beta 0.2.8 — South African Foundation Phase CAPS Teacher Workspace",
   "author": "Aletheia Studios",
   "private": true,
-  "version": "0.1.0-beta.1",
+  "version": "0.2.0-beta.8",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:exe": "node scripts/build-exe.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "publish:r2": "node scripts/upload-r2.mjs",
+    "release:r2": "npm run build:exe && npm run publish:r2",
     "lint": "oxlint",
     "preview": "vite preview"
   },
@@ -23,26 +26,41 @@
     "files": [
       "dist/**/*",
       "electron/**/*",
+      "resources/icon.png",
+      "resources/icon.ico",
       "package.json"
     ],
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://pub-458d3130792a4c6f8b8bb1a59c802964.r2.dev/AletheiaTeacher",
+        "channel": "latest"
+      }
+    ],
     "win": {
+      "icon": "resources/icon.ico",
       "target": [
         "portable",
         "nsis"
       ],
-      "signAndEditExecutable": false
+      "signExecutable": false
     },
     "portable": {
-      "artifactName": "AletheiaTeacher-Beta-0.1-Portable.exe"
+      "artifactName": "AletheiaTeacher-${version}-Portable.exe"
     },
     "nsis": {
-      "artifactName": "AletheiaTeacher-Beta-0.1-Setup.exe",
+      "artifactName": "AletheiaTeacher-${version}-Setup.exe",
       "oneClick": false,
+      "installerIcon": "resources/icon.ico",
+      "uninstallerIcon": "resources/icon.ico",
+      "installerHeaderIcon": "resources/icon.ico",
       "allowToChangeInstallationDirectory": true
     }
   },
   "dependencies": {
     "docx": "^9.16.2",
+    "electron-log": "^5.4.4",
+    "electron-updater": "^6.8.11",
     "file-saver": "^2.0.5",
     "lucide-react": "^1.91.0",
     "mammoth": "^1.13.1",
@@ -52,6 +70,7 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
     "@types/file-saver": "^2.0.7",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
@@ -60,6 +79,8 @@
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
     "oxlint": "^1.94.0",
+    "png-to-ico": "^3.0.2",
+    "sharp": "^0.35.6",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
   }

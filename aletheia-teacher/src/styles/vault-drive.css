@@ -286,6 +286,24 @@
   border-bottom: none;
 }
 
+.sias-add-form--draft {
+  border-color: var(--accent-warm) !important;
+  box-shadow: inset 3px 0 0 0 var(--accent-warm);
+}
+
+.sias-draft-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--accent-warm-soft);
+  border: 1px solid var(--accent-warm);
+  color: var(--text-primary);
+  font-size: 0.79rem;
+}
+
 /* Gemini Drawer API key settings bar */
 
 .gemini-settings-bar {

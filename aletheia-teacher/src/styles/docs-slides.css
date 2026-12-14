@@ -1,0 +1,899 @@
+/* ==========================================================================
+   AletheiaTeacher — Docs & Slides Studio Styles
+   Uses tokens from src/styles/theme.css (Soft Slate Light & Aletheia Dark)
+   ========================================================================== */
+
+.ds-page-stack {
+  max-width: 1440px;
+  gap: 0.85rem;
+}
+
+.ds-header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.ds-header-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 1 1 380px;
+}
+
+.ds-title-input {
+  min-width: 210px;
+  flex: 1 1 220px;
+  max-width: 360px;
+  font-weight: 700;
+}
+
+.ds-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ds-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-md);
+  background-color: var(--accent-success-soft);
+  border: 1px solid var(--accent-success);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* ---------- 3-Pane Studio Grid ---------- */
+
+.ds-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.ds-workspace-grid--with-drafts {
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+
+.ds-workspace-grid--with-ai {
+  grid-template-columns: minmax(0, 1fr) 295px;
+}
+
+.ds-workspace-grid--with-drafts.ds-workspace-grid--with-ai {
+  grid-template-columns: 235px minmax(0, 1fr) 290px;
+}
+
+.ds-side-panel {
+  padding: 0.95rem 1rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ds-side-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.ds-draft-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 620px;
+  overflow-y: auto;
+}
+
+.ds-empty-note {
+  margin: 0;
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.ds-draft-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+}
+
+.ds-draft-item--active {
+  border-color: var(--accent-primary);
+  background-color: var(--accent-primary-soft);
+}
+
+.ds-draft-open-btn {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.ds-draft-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ds-draft-meta {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.ds-draft-actions {
+  display: inline-flex;
+  gap: 0.2rem;
+}
+
+.ds-mini-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ds-mini-btn:hover:not(:disabled) {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.ds-mini-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- Word Rich Editor & Realistic Paper Canvas ---------- */
+
+.ds-editor-main {
+  min-width: 0;
+}
+
+.ds-word-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.ds-toolbar {
+  padding: 0.65rem 0.85rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ds-toolbar--compact {
+  padding: 0.55rem 0.75rem;
+}
+
+.ds-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ds-toolbar-row--sub {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-default);
+  justify-content: space-between;
+}
+
+.ds-tool-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.28rem;
+  padding-right: 0.5rem;
+  border-right: 1px solid var(--border-default);
+}
+
+.ds-tool-group:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.ds-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.ds-icon-btn:hover {
+  border-color: var(--accent-primary);
+  background-color: var(--bg-hover);
+  color: var(--accent-primary);
+}
+
+.ds-select {
+  height: 30px;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ds-color-btn {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ds-color-btn input[type='color'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.ds-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ds-chip-btn--active {
+  background-color: var(--accent-primary-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.ds-inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 0.2rem 0.45rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+}
+
+.ds-paper-stage {
+  padding: 1.25rem;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  overflow-x: auto;
+}
+
+.ds-stage-hint {
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-strong);
+  background-color: var(--bg-surface);
+}
+
+.ds-paper-page {
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  box-shadow: var(--shadow-md);
+  padding: 2.25rem 2.5rem;
+  transition: width 180ms ease, min-height 180ms ease;
+}
+
+.ds-paper-page--portrait {
+  width: 100%;
+  max-width: 720px;
+  min-height: 920px;
+}
+
+.ds-paper-page--landscape {
+  width: 100%;
+  max-width: 980px;
+  min-height: 640px;
+}
+
+.ds-paper-page--a5 {
+  width: 100%;
+  max-width: 500px;
+  min-height: 680px;
+  padding: 1.5rem 1.65rem;
+}
+
+.ds-paper-page--eco,
+.ds-paper-page--eco * {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+.ds-paper-page--eco table,
+.ds-paper-page--eco th,
+.ds-paper-page--eco td {
+  border: 1.5px solid #000000 !important;
+}
+
+.ds-rich-editor {
+  min-height: 540px;
+  outline: none;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.ds-rich-editor h1 {
+  font-size: 1.55rem;
+  margin: 0 0 0.5rem;
+}
+
+.ds-rich-editor h2 {
+  font-size: 1.2rem;
+  margin: 1rem 0 0.4rem;
+}
+
+.ds-rich-editor h3 {
+  font-size: 1.05rem;
+  margin: 0.85rem 0 0.35rem;
+}
+
+.ds-rich-editor p {
+  margin: 0 0 0.55rem;
+}
+
+.ds-rich-editor ul,
+.ds-rich-editor ol {
+  margin: 0.35rem 0 0.7rem;
+  padding-left: 1.5rem;
+}
+
+.ds-rich-editor table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+}
+
+.ds-rich-editor th,
+.ds-rich-editor td {
+  border: 1px solid #94a3b8;
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  min-width: 60px;
+}
+
+/* ---------- PowerPoint Slide Builder ---------- */
+
+.ds-slides-layout {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.ds-slide-sorter {
+  padding: 0.75rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ds-sorter-add {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ds-sorter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: 580px;
+  overflow-y: auto;
+}
+
+.ds-thumb-card {
+  padding: 0.45rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ds-thumb-card--active {
+  border-color: var(--accent-primary);
+  box-shadow: inset 3px 0 0 0 var(--accent-primary);
+}
+
+.ds-thumb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+}
+
+.ds-thumb-num {
+  font-weight: 800;
+  color: var(--accent-primary);
+}
+
+.ds-thumb-layout {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 135px;
+}
+
+.ds-thumb-preview {
+  height: 58px;
+  border-radius: 4px;
+  border: 1px solid var(--border-default);
+  padding: 0.35rem 0.45rem;
+  font-size: 0.7rem;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.ds-thumb-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.22rem;
+}
+
+.ds-slide-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.ds-swatch-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.ds-swatch-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.ds-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 2px solid var(--border-strong);
+  cursor: pointer;
+}
+
+.ds-swatch--active {
+  box-shadow: 0 0 0 2px var(--accent-primary);
+}
+
+.ds-slide-canvas-frame {
+  padding: 0.85rem;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.ds-slide-canvas {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-slide-canvas--fullscreen {
+  max-width: 1280px;
+  max-height: calc(100vh - 96px);
+}
+
+.ds-slide-band {
+  min-height: 44px;
+  padding: 0.6rem 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ds-slide-band-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.ds-slide-band-num {
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.ds-slide-body {
+  flex: 1;
+  padding: 1.1rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  overflow: hidden;
+}
+
+.ds-slide-title-layout {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ds-slide-hero-title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.ds-slide-hero-sub {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.ds-slide-subtitle {
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.ds-slide-phonics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.ds-slide-card-tile {
+  min-height: 76px;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  border: 2px solid;
+  font-size: 1.35rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.ds-slide-maths-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.ds-slide-maths-tile {
+  padding: 0.75rem 0.95rem;
+  border-radius: var(--radius-md);
+  border: 2px solid;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.ds-slide-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  flex: 1;
+}
+
+.ds-slide-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ds-slide-picture-box {
+  min-height: 100px;
+  padding: 0.8rem;
+  border-radius: var(--radius-md);
+  border: 2px dashed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ds-slide-bullets {
+  margin: 0;
+  padding-left: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+}
+
+.ds-slide-bullets--large {
+  font-size: 1.1rem;
+  font-weight: 600;
+  gap: 0.55rem;
+}
+
+.ds-slide-fields {
+  padding: 0.95rem 1rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.ds-slide-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Fullscreen Presentation Mode */
+
+.ds-present-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background-color: #0b0e14;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.25rem;
+  gap: 1rem;
+}
+
+.ds-present-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.ds-present-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: #121824;
+  border: 1px solid #263349;
+  color: #f8fafc;
+}
+
+.ds-present-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ---------- Inline AI Co-Pilot Panel ---------- */
+
+.ds-ai-meta {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+}
+
+.ds-ai-divider {
+  height: 1px;
+  background-color: var(--border-default);
+}
+
+.ds-selection-preview {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  padding: 0.35rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-secondary);
+  border: 1px dashed var(--border-strong);
+}
+
+.ds-ai-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.ds-ai-action-grid .action-btn {
+  justify-content: center;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.76rem;
+}
+
+.ds-ai-status {
+  font-size: 0.76rem;
+  line-height: 1.4;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--accent-primary-soft);
+  border: 1px solid var(--accent-primary);
+  color: var(--text-primary);
+}
+
+.ds-popia-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+}
+
+@media (max-width: 1180px) {
+  .ds-workspace-grid--with-drafts,
+  .ds-workspace-grid--with-ai,
+  .ds-workspace-grid--with-drafts.ds-workspace-grid--with-ai {
+    grid-template-columns: 1fr;
+  }
+
+  .ds-slides-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Print / Save PDF Rules for Docs & Slides Studio ---------- */
+@media print {
+  .ds-header,
+  .ds-toolbar,
+  .ds-side-panel,
+  .ds-ai-panel,
+  .ds-toast,
+  .ds-slide-sorter,
+  .ds-slide-editor-bar,
+  .ds-present-bar,
+  .print-hint-banner {
+    display: none !important;
+  }
+
+  .ds-page,
+  .ds-workspace-grid,
+  .ds-center-stage,
+  .ds-paper-scroll,
+  .ds-slides-layout {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    border: none !important;
+  }
+
+  .ds-paper-page {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 6mm !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    overflow: visible !important;
+  }
+
+  .ds-paper-page--eco-ink,
+  .ds-paper-page--eco-ink * {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-color: #000000 !important;
+    box-shadow: none !important;
+  }
+
+  .ds-paper-page--two-up {
+    column-count: 2 !important;
+    column-gap: 10mm !important;
+    column-rule: 1px dashed #64748b !important;
+  }
+}

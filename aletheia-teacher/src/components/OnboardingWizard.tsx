@@ -11,6 +11,7 @@ import {
   Tablet,
   X,
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 import { APP_VERSION_LABEL, dataProvider } from '../services/dataProvider';
 import {
   ingestSchoolDocuments,
@@ -88,7 +89,6 @@ export function OnboardingWizard({
   );
   const [geminiApiKey, setGeminiApiKey] = useState(() => getStoredGeminiApiKey());
   const [popiaConfirmed, setPopiaConfirmed] = useState(initialProfile?.popiaConfirmed ?? true);
-  const [driveConnected, setDriveConnected] = useState(initialProfile?.driveConnected ?? false);
 
   // Step 2 state
   const [uploads, setUploads] = useState<UploadedDocEntry[]>([]);
@@ -109,7 +109,6 @@ export function OnboardingWizard({
   const [reviewSightWords, setReviewSightWords] = useState('');
   const [reviewGroups, setReviewGroups] = useState('Lions, Zebras, Springboks');
   const [reviewColumns, setReviewColumns] = useState('');
-  const [mirrorToDrive, setMirrorToDrive] = useState(true);
   const [saving, setSaving] = useState(false);
 
   if (!isOpen) {
@@ -151,7 +150,7 @@ export function OnboardingWizard({
         languageOfInstruction,
         localPin: initialProfile?.localPin ?? '1234',
         popiaConfirmed,
-        driveConnected,
+        driveConnected: false,
         hardware,
       },
       capsTheme: reviewTheme,
@@ -172,7 +171,7 @@ export function OnboardingWizard({
         .map((c) => c.trim())
         .filter(Boolean),
       schoolFonts: ingested?.schoolFonts ?? [],
-      mirrorTemplatesToDrive: driveConnected && mirrorToDrive,
+      mirrorTemplatesToDrive: false,
     });
     setSaving(false);
     onComplete();
@@ -185,7 +184,7 @@ export function OnboardingWizard({
       <div className="wizard-panel">
         <div className="wizard-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            <Sparkles size={18} className="accent-primary" />
+            <BrandLogo size={40} />
             <div>
               <h2 id="onboarding-title" style={{ margin: 0, fontSize: '1.05rem' }}>
                 Setup &amp; Upload School Docs — 4-Step Onboarding
@@ -361,14 +360,16 @@ export function OnboardingWizard({
                 <span className="control-label">
                   Upload School Documents ({uploads.length} selected)
                 </span>
-                <button
-                  type="button"
-                  className={`toggle-pill-btn ${driveConnected ? 'toggle-pill-btn--active' : ''}`.trim()}
-                  onClick={() => setDriveConnected((prev) => !prev)}
+                <a
+                  href="https://drive.google.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="toggle-pill-btn"
+                  style={{ textDecoration: 'none' }}
                 >
                   <Cloud size={14} style={{ marginRight: '0.35rem', verticalAlign: 'middle' }} />
-                  {driveConnected ? 'Google Drive Import Connected' : 'Connect Google Drive Import (Optional)'}
-                </button>
+                  Open Google Drive in Browser ↗
+                </a>
               </div>
 
               <div className="upload-cards-grid">
@@ -550,23 +551,16 @@ export function OnboardingWizard({
                 </div>
               </div>
 
-              {driveConnected && (
-                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.84rem' }}>
-                  <input
-                    type="checkbox"
-                    checked={mirrorToDrive}
-                    onChange={(e) => setMirrorToDrive(e.target.checked)}
-                  />
-                  <span>Mirror clean templates to AletheiaTeacher Google Drive folder</span>
-                </label>
-              )}
+              <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                All parsed templates and classroom settings are stored strictly locally on this PC.
+              </p>
             </>
           )}
         </div>
 
         {/* Footer */}
         <div className="wizard-footer">
-          <div>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
             {step > 1 && (
               <button
                 type="button"
@@ -576,6 +570,9 @@ export function OnboardingWizard({
                 Back
               </button>
             )}
+            <button type="button" className="action-btn" onClick={onClose}>
+              Skip Setup &amp; Go Straight to App
+            </button>
           </div>
 
           <div style={{ display: 'flex', gap: '0.55rem' }}>

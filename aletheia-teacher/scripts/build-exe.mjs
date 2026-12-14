@@ -22,7 +22,9 @@ runStep('TypeScript check (Clean Production Mode)', 'npx', ['tsc', '-b'], {
 runStep('Vite production build (VITE_DEMO_MODE=false)', 'npx', ['vite', 'build'], {
   VITE_DEMO_MODE: 'false',
 });
-runStep('Electron Builder Windows .exe packaging (Beta 0.1)', 'npx', [
+runStep('Electron Builder Windows .exe packaging (0.2.0-beta.7)', 'npx', [
   'electron-builder',
   '--win',
+  '--publish',
+  'never',
 ]);

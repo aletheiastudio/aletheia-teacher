@@ -3,73 +3,49 @@ import {
   CheckCircle2,
   Download,
   ExternalLink,
+  FileDown,
   FileText,
   Grid2x2,
-  Link2,
+  Info,
   Palette,
   PenLine,
   Printer,
+  Settings,
   Sparkles,
-  Unlink,
-  Wand2,
 } from 'lucide-react';
-import { dataProvider } from '../services/dataProvider';
+import { getGradeCapsBundle } from '../data/capsCurriculum';
+import { useI18n } from '../i18n/LanguageContext';
 import {
+  CANVA_EXTERNAL_URLS,
+  CANVA_STATUS_EVENT,
   canvaService,
-  type CanvaAutofillJob,
-  type CanvaBrandTemplate,
   type CanvaConnectionStatus,
-  type CanvaPlanTier,
 } from '../services/canvaService';
-import type { AbilityGroup } from '../types/teacher';
+import { dataProvider, WORKSPACE_CHANGE_EVENT } from '../services/dataProvider';
+import {
+  DEFAULT_SINGLE_STOREY_FONT,
+  buildClassroomWallKitContent,
+  exportClassroomWallKitDocx,
+  type WallKitLanguage,
+  type WallKitSheetId,
+} from '../services/officeGenerator';
+import {
+  getWindowsPrintPreviewHint,
+  printCurrentView,
+  saveCurrentViewAsPdf,
+} from '../services/printService';
+import type { AbilityGroup, FoundationGrade } from '../types/teacher';
 import '../styles/pages.css';
 import '../styles/studio-assessment.css';
 
-type StudioTab = 'offline-a4' | 'canva-studio';
+type StudioTab = 'offline-a4' | 'wall-kit' | 'canva-studio';
 type PrintFormat = 'handwriting-strip' | 'flashcards' | 'worksheet';
-type MathsDrillId = 'sa-coins' | 'skip-counting' | 'number-bonds' | 'none';
+
+interface PrintStudioProps {
+  onOpenSettings: () => void;
+}
 
 const ALL_GROUPS: AbilityGroup[] = ['Lions', 'Zebras', 'Springboks'];
-
-const MATHS_DRILLS: Record<MathsDrillId, { label: string; items: string[] }> = {
-  'sa-coins': {
-    label: 'South African Coins (10c–R5)',
-    items: [
-      'R2 + R1 + R1 = R ____',
-      'R5 + R2 + R1 = R ____',
-      '50c + 20c + 10c = ____c',
-      '20c + 20c + 10c = ____c',
-      'R5 + R5 = R ____',
-      'Draw coins to make R7: ______________',
-    ],
-  },
-  'skip-counting': {
-    label: 'Skip Counting in 2s & 5s (0–50)',
-    items: [
-      'Count in 2s: 12, 14, ___, ___, 20, ___',
-      'Count in 2s: 34, 36, ___, ___, 42, ___',
-      'Count in 5s: 5, 10, ___, ___, 25, ___',
-      'Count in 5s: 30, 35, ___, ___, 50',
-      'Backwards in 2s: 20, 18, ___, ___, 12',
-      'Backwards in 5s: 45, 40, ___, ___, 25',
-    ],
-  },
-  'number-bonds': {
-    label: 'Number Bonds to 20 & Place Value (0–50)',
-    items: [
-      '12 + ___ = 20',
-      '15 + ___ = 20',
-      '20 − 7 = ___',
-      '34 = ___ tens + ___ units',
-      '48 = ___ tens + ___ units',
-      '1 more than 39 is ___',
-    ],
-  },
-  none: {
-    label: 'None (Phonics & Sight Words Only)',
-    items: [],
-  },
-};
 
 function parseWordList(raw: string): string[] {
   return raw
@@ -78,66 +54,87 @@ function parseWordList(raw: string): string[] {
     .filter(Boolean);
 }
 
-export function PrintStudio() {
+export function PrintStudio({ onOpenSettings }: PrintStudioProps) {
+  const { lang } = useI18n();
   const [activeTab, setActiveTab] = useState<StudioTab>('offline-a4');
+  const [activeGrade, setActiveGrade] = useState<FoundationGrade>(2);
+  const [activeTerm, setActiveTerm] = useState<1 | 2 | 3 | 4>(1);
+  const [handwritingSpacing, setHandwritingSpacing] = useState('17mm');
+  const [hlDbePages, setHlDbePages] = useState('pp. 18–23');
+  const [mathsDbePages, setMathsDbePages] = useState('pp. 16–21');
 
-  // Offline CAPS print studio controls
-  const [phonicsInput, setPhonicsInput] = useState(
-    'ship, shop, shell, shed, fish, dish, wish, brush',
+  const [phonicsInput, setPhonicsInput] = useState('');
+  const [sightWordsInput, setSightWordsInput] = useState('');
+  const [mathsDrills, setMathsDrills] = useState<{ id: string; label: string; items: string[] }[]>(
+    [],
   );
-  const [sightWordsInput, setSightWordsInput] = useState(
-    'she, should, show, was, they, with, have, said',
-  );
-  const [mathsDrill, setMathsDrill] = useState<MathsDrillId>('sa-coins');
+  const [selectedDrillId, setSelectedDrillId] = useState<string>('');
   const [selectedGroups, setSelectedGroups] = useState<AbilityGroup[]>([
     'Lions',
     'Zebras',
     'Springboks',
   ]);
   const [format, setFormat] = useState<PrintFormat>('worksheet');
-  const [themeTitle, setThemeTitle] = useState('Everyone is Special & Healthy Habits');
+  const [themeTitle, setThemeTitle] = useState('');
 
-  // Canva Pro / Education integration state
   const [canvaStatus, setCanvaStatus] = useState<CanvaConnectionStatus | null>(null);
-  const [selectedPlan, setSelectedPlan] = useState<CanvaPlanTier>('Canva for Education');
-  const [connectingCanva, setConnectingCanva] = useState(false);
-  const [templates, setTemplates] = useState<CanvaBrandTemplate[]>([]);
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('bt-grade2-phonics-cards');
-  const [autofilling, setAutofilling] = useState(false);
-  const [autofillJob, setAutofillJob] = useState<CanvaAutofillJob | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    Promise.all([
+  // Classroom Wall & Desk Kit state
+  const [wallSheet, setWallSheet] = useState<WallKitSheetId>('alphabet');
+  const [wallLang, setWallLang] = useState<WallKitLanguage>('dual');
+  const [wallOrientation, setWallOrientation] = useState<'portrait' | 'landscape'>('landscape');
+  const [wallEcoInk, setWallEcoInk] = useState(false);
+  const [wallFont, setWallFont] = useState(DEFAULT_SINGLE_STOREY_FONT);
+  const [exportingKit, setExportingKit] = useState(false);
+  const [savingPdf, setSavingPdf] = useState(false);
+  const [pdfNotice, setPdfNotice] = useState<string | null>(null);
+
+  const loadWorkspace = async () => {
+    const [settings, plan, status] = await Promise.all([
+      dataProvider.getSettings(),
       dataProvider.getCapsWeekPlan(),
       canvaService.getConnectionStatus(),
-      canvaService.listBrandTemplates(),
-    ]).then(([plan, status, brandTemplates]) => {
-      if (!active) return;
-      if (plan.subjects.homeLanguage.phonicsFocus?.length) {
-        setPhonicsInput(plan.subjects.homeLanguage.phonicsFocus.join(', '));
-      }
-      if (plan.subjects.homeLanguage.sightWords?.length) {
-        setSightWordsInput(plan.subjects.homeLanguage.sightWords.join(', '));
-      }
-      setThemeTitle(plan.lifeSkillsTheme);
-      setCanvaStatus(status);
-      setTemplates(brandTemplates);
-      if (brandTemplates.length > 0) {
-        setSelectedTemplateId(brandTemplates[0].id);
-      }
-    });
+    ]);
+
+    const bundle = getGradeCapsBundle(settings.grade, settings.term, settings.className);
+    setActiveGrade(settings.grade);
+    setActiveTerm(settings.term);
+    setWallFont(settings.schoolFontName || DEFAULT_SINGLE_STOREY_FONT);
+    setHandwritingSpacing(bundle.handwritingSpacingMm);
+    setHlDbePages(plan.subjects.homeLanguage.dbeWorkbookRefs[0]?.pages ?? 'Term 1');
+    setMathsDbePages(plan.subjects.mathematics.dbeWorkbookRefs[0]?.pages ?? 'Term 1');
+    setPhonicsInput((plan.subjects.homeLanguage.phonicsFocus ?? []).join(', '));
+    setSightWordsInput((plan.subjects.homeLanguage.sightWords ?? []).join(', '));
+    setThemeTitle(plan.lifeSkillsTheme);
+
+    const drillsWithNone = [
+      ...bundle.mathsDrillSamples,
+      { id: 'none', label: 'None (Phonics & Sight Words Only)', items: [] },
+    ];
+    setMathsDrills(drillsWithNone);
+    setSelectedDrillId(drillsWithNone[0]?.id ?? 'none');
+    setCanvaStatus(status);
+  };
+
+  useEffect(() => {
+    void loadWorkspace();
+    const wsHandler = () => void loadWorkspace();
+    const canvaHandler = () => {
+      void canvaService.getConnectionStatus().then((s) => setCanvaStatus(s));
+    };
+    window.addEventListener(WORKSPACE_CHANGE_EVENT, wsHandler);
+    window.addEventListener(CANVA_STATUS_EVENT, canvaHandler);
     return () => {
-      active = false;
+      window.removeEventListener(WORKSPACE_CHANGE_EVENT, wsHandler);
+      window.removeEventListener(CANVA_STATUS_EVENT, canvaHandler);
     };
   }, []);
 
   const phonicsWords = useMemo(() => parseWordList(phonicsInput), [phonicsInput]);
   const sightWords = useMemo(() => parseWordList(sightWordsInput), [sightWordsInput]);
-  const activeDrill = MATHS_DRILLS[mathsDrill];
-  const selectedTemplate = useMemo(
-    () => templates.find((t) => t.id === selectedTemplateId) ?? templates[0] ?? null,
-    [templates, selectedTemplateId],
+  const activeDrill = useMemo(
+    () => mathsDrills.find((d) => d.id === selectedDrillId) ?? { id: 'none', label: 'None', items: [] },
+    [mathsDrills, selectedDrillId],
   );
 
   const toggleGroup = (group: AbilityGroup) => {
@@ -149,55 +146,44 @@ export function PrintStudio() {
     });
   };
 
-  const handleConnectCanva = async () => {
-    setConnectingCanva(true);
-    const updated = await canvaService.connectAccount(selectedPlan);
-    setCanvaStatus(updated);
-    setConnectingCanva(false);
+  const isCurrentLandscape = activeTab === 'wall-kit' && wallOrientation === 'landscape';
+
+  const handlePrint = () => {
+    printCurrentView({ landscape: isCurrentLandscape });
   };
 
-  const handleDisconnectCanva = async () => {
-    const updated = await canvaService.disconnectAccount();
-    setCanvaStatus(updated);
-    setAutofillJob(null);
-  };
-
-  const handleAutofillInCanva = async () => {
-    if (!selectedTemplate) return;
-    setAutofilling(true);
-    const job = await canvaService.runAutofillJob({
-      templateId: selectedTemplate.id,
-      weekLabel: 'Grade 2B • Term 1 Week 4',
-      themeTitle,
-      abilityGroups: selectedGroups,
-      phonicsWords,
-      sightWords,
-      mathsDrillTitle: activeDrill.label,
-      mathsItems: activeDrill.items,
-    });
-    setAutofillJob(job);
-    setAutofilling(false);
+  const handleSavePdf = async () => {
+    setSavingPdf(true);
+    setPdfNotice(null);
+    try {
+      const slug =
+        activeTab === 'wall-kit'
+          ? `Grade${activeGrade}_WallKit_${wallSheet}`
+          : `Grade${activeGrade}_Term${activeTerm}_${format}`;
+      const res = await saveCurrentViewAsPdf({
+        landscape: isCurrentLandscape,
+        defaultFileName: `${slug}.pdf`,
+      });
+      if (res.ok && res.filePath) {
+        setPdfNotice(`Saved PDF: ${res.filePath}`);
+      } else if (!res.canceled && res.error) {
+        setPdfNotice(`PDF export error: ${res.error}`);
+      }
+    } finally {
+      setSavingPdf(false);
+    }
   };
 
   const groupsLabel = selectedGroups.join(' • ');
-
-  // Map selected Canva template category to preview layout when in Canva mode
-  const effectivePreviewFormat: PrintFormat = useMemo(() => {
-    if (activeTab === 'offline-a4') return format;
-    if (!selectedTemplate) return 'worksheet';
-    if (selectedTemplate.category === 'Phonics') return 'flashcards';
-    if (selectedTemplate.category === 'Handwriting') return 'handwriting-strip';
-    return 'worksheet';
-  }, [activeTab, format, selectedTemplate]);
+  const effectivePreviewFormat: PrintFormat = format;
 
   return (
     <div className="page-stack">
       <div className="page-header-row">
         <div>
-          <h1 className="page-title">Print Studio</h1>
+          <h1 className="page-title">Print Studio (Grade {activeGrade})</h1>
           <p className="page-subtitle">
-            Generate offline A4 CAPS packs or autofill school Brand Templates via Canva Pro / Canva
-            for Education.
+            Generate offline A4 CAPS packs or autofill school Brand Templates via Canva.
           </p>
         </div>
 
@@ -217,6 +203,17 @@ export function PrintStudio() {
             <button
               type="button"
               role="tab"
+              aria-selected={activeTab === 'wall-kit'}
+              className={`studio-mode-tab ${
+                activeTab === 'wall-kit' ? 'studio-mode-tab--active' : ''
+              }`.trim()}
+              onClick={() => setActiveTab('wall-kit')}
+            >
+              <Grid2x2 size={15} /> Classroom Wall &amp; Desk Kit
+            </button>
+            <button
+              type="button"
+              role="tab"
               aria-selected={activeTab === 'canva-studio'}
               className={`studio-mode-tab ${
                 activeTab === 'canva-studio' ? 'studio-mode-tab--active' : ''
@@ -230,17 +227,136 @@ export function PrintStudio() {
           <button
             type="button"
             className="action-btn action-btn--primary"
-            onClick={() => window.print()}
+            onClick={() => void handleSavePdf()}
+            disabled={savingPdf}
           >
-            <Printer size={16} /> Print / Save PDF
+            <FileDown size={15} /> {savingPdf ? 'Saving PDF…' : 'Save PDF'}
+          </button>
+
+          <button type="button" className="action-btn" onClick={handlePrint}>
+            <Printer size={15} /> Print
           </button>
         </div>
+      </div>
+
+      <div className="print-hint-banner" role="note">
+        <Info size={14} style={{ flexShrink: 0 }} />
+        <span>
+          {pdfNotice ? <strong>{pdfNotice} • </strong> : null}
+          {getWindowsPrintPreviewHint(lang)}
+        </span>
       </div>
 
       <div className="print-studio-grid">
         {/* Left Controls Panel */}
         <section className="print-controls-panel" aria-label="Print Studio controls">
-          {activeTab === 'offline-a4' ? (
+          {activeTab === 'wall-kit' ? (
+            <>
+              <div className="control-group">
+                <span className="control-label">Classroom Kit Sheet</span>
+                <select
+                  className="control-select"
+                  value={wallSheet}
+                  onChange={(e) => setWallSheet(e.target.value as WallKitSheetId)}
+                  aria-label="Select Classroom Wall Kit sheet"
+                >
+                  <option value="alphabet">Alphabet Desk Strip (Aa–Zz)</option>
+                  <option value="number-line">
+                    Number Line (0–{activeGrade === 1 ? 20 : activeGrade === 2 ? 50 : 100})
+                  </option>
+                  <option value="days">Days of the Week Wall Cards</option>
+                  <option value="months">Months of the Year Wall Cards</option>
+                  <option value="weather">Morning Ring Weather Labels</option>
+                  <option value="routine">Daily Classroom Routine Labels</option>
+                </select>
+              </div>
+
+              <div className="control-group">
+                <span className="control-label">Display Language</span>
+                <select
+                  className="control-select"
+                  value={wallLang}
+                  onChange={(e) => setWallLang(e.target.value as WallKitLanguage)}
+                  aria-label="Classroom Kit language"
+                >
+                  <option value="en">English (EN)</option>
+                  <option value="af">Afrikaans (AF)</option>
+                  <option value="dual">Dual-Language (EN / AF)</option>
+                </select>
+              </div>
+
+              <div className="control-group">
+                <span className="control-label">Page Setup &amp; Print Mode</span>
+                <div className="toggle-pill-row">
+                  <button
+                    type="button"
+                    className={`toggle-pill-btn ${
+                      wallOrientation === 'landscape' ? 'toggle-pill-btn--active' : ''
+                    }`.trim()}
+                    onClick={() => setWallOrientation('landscape')}
+                  >
+                    Landscape A4
+                  </button>
+                  <button
+                    type="button"
+                    className={`toggle-pill-btn ${
+                      wallOrientation === 'portrait' ? 'toggle-pill-btn--active' : ''
+                    }`.trim()}
+                    onClick={() => setWallOrientation('portrait')}
+                  >
+                    Portrait A4
+                  </button>
+                </div>
+                <label className="print-toggle-row" style={{ marginTop: '0.35rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={wallEcoInk}
+                    onChange={(e) => setWallEcoInk(e.target.checked)}
+                  />
+                  <span>
+                    <strong>Eco-Ink B&amp;W Copier Mode</strong>
+                    <small>High-contrast black outlines, zero shaded fills.</small>
+                  </span>
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                <button
+                  type="button"
+                  className="action-btn action-btn--primary"
+                  disabled={exportingKit}
+                  onClick={async () => {
+                    setExportingKit(true);
+                    try {
+                      await exportClassroomWallKitDocx({
+                        sheet: wallSheet,
+                        lang: wallLang,
+                        grade: activeGrade,
+                        orientation: wallOrientation,
+                        ecoInkMode: wallEcoInk,
+                        fontFamily: wallFont,
+                      });
+                    } finally {
+                      setExportingKit(false);
+                    }
+                  }}
+                >
+                  <Download size={15} /> {exportingKit ? 'Exporting…' : 'Export Kit (.docx)'}
+                </button>
+                <button
+                  type="button"
+                  className="action-btn"
+                  onClick={() => void handleSavePdf()}
+                  disabled={savingPdf}
+                >
+                  <FileDown size={15} /> {savingPdf ? 'Saving…' : 'Save PDF'}
+                </button>
+                <button type="button" className="action-btn" onClick={handlePrint}>
+                  <Printer size={15} /> Print
+                </button>
+              </div>
+            </>
+          ) : activeTab === 'offline-a4' ? (
             <>
               <div className="control-group">
                 <span className="control-label">Print Format</span>
@@ -267,7 +383,7 @@ export function PrintStudio() {
                     onClick={() => setFormat('handwriting-strip')}
                   >
                     <PenLine size={16} />
-                    <span>Handwriting Strip</span>
+                    <span>Handwriting ({handwritingSpacing})</span>
                   </button>
                   <button
                     type="button"
@@ -308,7 +424,7 @@ export function PrintStudio() {
 
               <div className="control-group">
                 <label htmlFor="phonics-words-input" className="control-label">
-                  Weekly Phonics Words (sh- / -sh)
+                  Grade {activeGrade} Phonics Words
                 </label>
                 <textarea
                   id="phonics-words-input"
@@ -322,7 +438,7 @@ export function PrintStudio() {
 
               <div className="control-group">
                 <label htmlFor="sight-words-input" className="control-label">
-                  Weekly Sight Words
+                  Grade {activeGrade} Sight Words
                 </label>
                 <textarea
                   id="sight-words-input"
@@ -341,33 +457,43 @@ export function PrintStudio() {
                 <select
                   id="maths-drill-select"
                   className="control-select"
-                  value={mathsDrill}
-                  onChange={(e) => setMathsDrill(e.target.value as MathsDrillId)}
+                  value={selectedDrillId}
+                  onChange={(e) => setSelectedDrillId(e.target.value)}
                 >
-                  {Object.entries(MATHS_DRILLS).map(([id, drill]) => (
-                    <option key={id} value={id}>
+                  {mathsDrills.map((drill) => (
+                    <option key={drill.id} value={drill.id}>
                       {drill.label}
                     </option>
                   ))}
                 </select>
               </div>
 
-              <button
-                type="button"
-                className="action-btn action-btn--primary"
-                style={{ justifyContent: 'center', marginTop: '0.25rem' }}
-                onClick={() => window.print()}
-              >
-                <Printer size={16} /> Print / Save PDF (A4)
-              </button>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginTop: '0.25rem' }}>
+                <button
+                  type="button"
+                  className="action-btn action-btn--primary"
+                  style={{ flex: 1, justifyContent: 'center' }}
+                  onClick={() => void handleSavePdf()}
+                  disabled={savingPdf}
+                >
+                  <FileDown size={15} /> {savingPdf ? 'Saving PDF…' : 'Save PDF (A4)'}
+                </button>
+                <button
+                  type="button"
+                  className="action-btn"
+                  style={{ justifyContent: 'center' }}
+                  onClick={handlePrint}
+                >
+                  <Printer size={15} /> Print
+                </button>
+              </div>
             </>
           ) : (
             <>
-              {/* Canva OAuth Connection Card */}
               <div className="canva-connect-card">
                 <div className="canva-connect-head">
                   <span className="control-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <Palette size={14} className="accent-primary" /> Canva Connection
+                    <Palette size={14} className="accent-primary" /> Canva Status
                   </span>
                   {canvaStatus?.connected ? (
                     <span className="status-pill status-pill--on-track">
@@ -378,100 +504,48 @@ export function PrintStudio() {
                   )}
                 </div>
 
-                {canvaStatus?.connected ? (
-                  <>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      <strong style={{ color: 'var(--text-primary)', display: 'block' }}>
-                        {canvaStatus.teamName}
-                      </strong>
-                      {canvaStatus.accountEmail} • Connected {canvaStatus.connectedAt}
-                    </div>
-                    <button
-                      type="button"
-                      className="action-btn"
-                      onClick={handleDisconnectCanva}
-                    >
-                      <Unlink size={14} /> Disconnect Canva
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <select
-                      className="control-select"
-                      aria-label="Choose Canva plan tier"
-                      value={selectedPlan}
-                      onChange={(e) => setSelectedPlan(e.target.value as CanvaPlanTier)}
-                    >
-                      <option value="Canva for Education">Canva for Education (Verified School)</option>
-                      <option value="Canva Pro">Canva Pro (Teacher Account)</option>
-                    </select>
-                    <button
-                      type="button"
-                      className="action-btn action-btn--primary"
-                      style={{ justifyContent: 'center' }}
-                      onClick={handleConnectCanva}
-                      disabled={connectingCanva}
-                    >
-                      <Link2 size={15} />{' '}
-                      {connectingCanva ? 'Connecting…' : `Connect ${selectedPlan}`}
-                    </button>
-                  </>
-                )}
-              </div>
-
-              {/* Brand Templates Selector */}
-              <div className="control-group">
-                <span className="control-label">Tagged School Brand Templates</span>
-                <div className="canva-template-list">
-                  {templates.map((tpl) => {
-                    const selected = tpl.id === selectedTemplateId;
-                    return (
-                      <button
-                        key={tpl.id}
-                        type="button"
-                        className={`canva-template-card ${
-                          selected ? 'canva-template-card--selected' : ''
-                        }`.trim()}
-                        onClick={() => {
-                          setSelectedTemplateId(tpl.id);
-                          setAutofillJob(null);
-                        }}
-                      >
-                        <div className="canva-template-title">
-                          <span>{tpl.title}</span>
-                          <span style={{ fontSize: '0.7rem', color: 'var(--accent-primary)' }}>
-                            {tpl.pageSize}
-                          </span>
-                        </div>
-                        <span className="canva-template-desc">{tpl.description}</span>
-                        <div className="canva-tag-row">
-                          {tpl.tags.map((tag) => (
-                            <span key={tag} className="canva-tag">
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      </button>
-                    );
-                  })}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+                    Canva Connect OAuth is not linked in this local offline build. Open your real
+                    Canva account directly in your browser, or use AletheiaTeacher&apos;s built-in
+                    Offline A4 Studio and Classroom Wall Kit for instant PDF &amp; Word exports.
+                  </span>
+                  <a
+                    href={CANVA_EXTERNAL_URLS.education}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="action-btn action-btn--primary"
+                    style={{ justifyContent: 'center', textDecoration: 'none' }}
+                  >
+                    <ExternalLink size={14} /> Open Canva for Education ↗
+                  </a>
+                  <a
+                    href={CANVA_EXTERNAL_URLS.home}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="action-btn"
+                    style={{ justifyContent: 'center', textDecoration: 'none' }}
+                  >
+                    <ExternalLink size={14} /> Open Canva.com ↗
+                  </a>
+                  <button
+                    type="button"
+                    className="action-btn"
+                    style={{ justifyContent: 'center' }}
+                    onClick={() => setActiveTab('offline-a4')}
+                  >
+                    <Printer size={14} /> Use Offline A4 Studio Instead
+                  </button>
+                  <button
+                    type="button"
+                    className="action-btn"
+                    style={{ justifyContent: 'center' }}
+                    onClick={onOpenSettings}
+                  >
+                    <Settings size={14} /> View Canva Info in Settings
+                  </button>
                 </div>
               </div>
-
-              <button
-                type="button"
-                className="action-btn action-btn--primary"
-                style={{ justifyContent: 'center' }}
-                onClick={handleAutofillInCanva}
-                disabled={!canvaStatus?.connected || autofilling}
-                title={
-                  canvaStatus?.connected
-                    ? 'Inject this week’s CAPS phonics, sight words, and Maths drill into Canva'
-                    : 'Connect your Canva account first'
-                }
-              >
-                <Wand2 size={15} />
-                {autofilling ? 'Running Canva Autofill…' : 'Autofill in Canva'}
-              </button>
             </>
           )}
         </section>
@@ -481,64 +555,78 @@ export function PrintStudio() {
           <div className="a4-stage-bar">
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
               <Sparkles size={14} className="accent-primary" />
-              {activeTab === 'canva-studio' && autofillJob
-                ? `Canva Autofill Result • ${autofillJob.exportFileName}`
-                : activeTab === 'canva-studio' && selectedTemplate
-                  ? `Canva Brand Template Preview • ${selectedTemplate.title}`
-                  : 'Live A4 Preview (210 × 297 mm)'}
+              {`Live A4 Preview (Grade ${activeGrade} • Term ${activeTerm} • ${handwritingSpacing})`}
             </span>
             <span>Groups: {groupsLabel}</span>
           </div>
 
-          {activeTab === 'canva-studio' && autofillJob && (
-            <div className="canva-job-banner" role="status">
-              <div style={{ fontSize: '0.82rem' }}>
-                <strong style={{ display: 'block', color: 'var(--accent-success)' }}>
-                  Autofill Completed ({autofillJob.designId}) • {autofillJob.createdAt}
-                </strong>
-                <span style={{ color: 'var(--text-secondary)' }}>{autofillJob.summary}</span>
-              </div>
-              <div className="canva-job-actions">
-                <button
-                  type="button"
-                  className="action-btn action-btn--primary"
-                  onClick={() => canvaService.downloadExportPdf(autofillJob)}
+          {activeTab === 'wall-kit' ? (
+            (() => {
+              const kit = buildClassroomWallKitContent(wallSheet, wallLang, activeGrade);
+              return (
+                <div
+                  className={`a4-sheet ${wallEcoInk ? 'a4-sheet--eco-ink' : ''}`.trim()}
+                  style={{
+                    maxWidth: wallOrientation === 'landscape' ? '920px' : '720px',
+                    fontFamily: `'${wallFont}', "Teachers Pet", "ABC Junior Typing", "Century Gothic", sans-serif`,
+                  }}
                 >
-                  <Download size={14} /> Download A4 PDF
-                </button>
-                <a
-                  href={autofillJob.editUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="canva-link-btn"
-                >
-                  <ExternalLink size={14} /> Open &amp; Customize in Canva
-                </a>
-              </div>
-            </div>
-          )}
-
-          <div className="a4-sheet">
+                  <div className="a4-header">
+                    <div>
+                      <h2>{kit.title}</h2>
+                      <p>{kit.subtitle}</p>
+                    </div>
+                    <span className="count-chip">
+                      {wallLang.toUpperCase()} • {wallOrientation}
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: `repeat(${Math.min(kit.columns, 7)}, minmax(0, 1fr))`,
+                      gap: '0.55rem',
+                    }}
+                  >
+                    {kit.items.map((item, idx) => (
+                      <div
+                        key={`${item}-${idx}`}
+                        className="flashcard-tile"
+                        style={{
+                          minHeight: kit.columns >= 7 ? '56px' : '74px',
+                          padding: '0.55rem',
+                          border: wallEcoInk ? '1.5px solid #000000' : undefined,
+                        }}
+                      >
+                        <span
+                          className="flashcard-word"
+                          style={{ fontSize: kit.columns >= 7 ? '1.15rem' : '1.3rem' }}
+                        >
+                          {item}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()
+          ) : (
+            <div className="a4-sheet">
             <div className="a4-header">
               <div>
                 <h2>
-                  {activeTab === 'canva-studio' && selectedTemplate
-                    ? selectedTemplate.title
-                    : `Grade 2B • Term 1 Week 4 ${
-                        effectivePreviewFormat === 'handwriting-strip'
-                          ? 'Handwriting Strip'
-                          : effectivePreviewFormat === 'flashcards'
-                            ? 'Phonics & Sight Word Flashcards'
-                            : 'CAPS Practice Worksheet'
-                      }`}
+                  {`Grade ${activeGrade} • Term ${activeTerm} ${
+                    effectivePreviewFormat === 'handwriting-strip'
+                      ? `Handwriting Strip (${handwritingSpacing})`
+                      : effectivePreviewFormat === 'flashcards'
+                        ? 'Phonics & Sight Word Flashcards'
+                        : 'CAPS Practice Worksheet'
+                  }`}
                 </h2>
                 <p>
                   Theme: {themeTitle} • Groups: {groupsLabel}
                 </p>
               </div>
-              <span className="count-chip">
-                {activeTab === 'canva-studio' ? 'Canva Brand Template' : 'CAPS Aligned'}
-              </span>
+              <span className="count-chip">CAPS Aligned</span>
             </div>
 
             {effectivePreviewFormat !== 'flashcards' && (
@@ -569,7 +657,7 @@ export function PrintStudio() {
                 {phonicsWords.slice(0, 6).map((word) => (
                   <div key={`p-${word}`} className="flashcard-tile">
                     <span className="flashcard-word">{word}</span>
-                    <span className="flashcard-tag">Phonics • sh</span>
+                    <span className="flashcard-tag">Grade {activeGrade} Phonics</span>
                   </div>
                 ))}
                 {sightWords.slice(0, 4).map((word) => (
@@ -585,9 +673,9 @@ export function PrintStudio() {
               <>
                 <div className="a4-section">
                   <h3 className="a4-section-title">
-                    <span>1. Phonics: Circle &amp; Write the sh- / -sh Words</span>
+                    <span>1. Phonics: Read &amp; Write Focus Words</span>
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                      DBE HL pp. 18–21
+                      DBE HL {hlDbePages}
                     </span>
                   </h3>
                   <div className="word-pill-list">
@@ -625,7 +713,7 @@ export function PrintStudio() {
                     <h3 className="a4-section-title">
                       <span>3. Mathematics: {activeDrill.label}</span>
                       <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                        DBE Maths pp. 16–21
+                        DBE Maths {mathsDbePages}
                       </span>
                     </h3>
                     <div className="drill-grid">
@@ -644,11 +732,14 @@ export function PrintStudio() {
               <span>
                 {activeTab === 'canva-studio'
                   ? 'AletheiaTeacher × Canva Brand Template Autofill'
-                  : 'AletheiaTeacher • Foundation Phase Print Studio'}
+                  : 'AletheiaTeacher Beta 0.1 • Print Studio'}
               </span>
-              <span>Grade 2B • Term 1 Week 4 • POPIA Safe (No Learner Names)</span>
+              <span>
+                Grade {activeGrade} • Term {activeTerm} • POPIA Safe
+              </span>
             </div>
           </div>
+          )}
         </section>
       </div>
     </div>
